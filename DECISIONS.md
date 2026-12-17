@@ -3,7 +3,7 @@
 ## 2026-12-16: Prototype engine
 
 - Engine: Unity 6 (LTS), C#, Universal Render Pipeline (URP).
-- Exact editor version: 6000.7.0f1
+- Exact editor version: 6000.7.1f1 (upgraded from 6000.7.0f1 on 2026-12-17)
 - Alternative kept open: Unreal Engine 5.9, until the "Two Ridges and a Tower"
   test is complete.
 - Packages: none beyond the URP 3D template for now. Add Netcode for
