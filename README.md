@@ -10,6 +10,15 @@ A cooperative survival, exploration and town-building game. Prototype stage.
 3. Clone this repo and open the folder in Unity Hub ("Add project from disk").
 4. Open `Assets/Scenes/SampleScene` and press Play to confirm it runs.
 
+## Two Ridges test map
+
+The 16 x 16 km map for the "Two Ridges and a Tower" experiment is generated,
+not committed. In the editor choose
+**Tools > Adventurers Guild > Generate Two Ridges Landscape**. It writes
+`Assets/Generated/TwoRidges/` (git-ignored) and opens the `TwoRidges` scene.
+In Play mode press 1-4 to jump to the 0.5, 2, 5 and 10 km observation points
+and 0 to jump to the tower site. Code: `Assets/Scripts/World/`.
+
 ## Layout
 
 - `Assets/`, `Packages/`, `ProjectSettings/`: the Unity project (committed)

@@ -32,3 +32,7 @@ crashlytics-build.properties
 # OS
 .DS_Store
 Thumbs.db
+
+# Generated test worlds (rebuilt from code, e.g. Tools > Adventurers Guild > Generate Two Ridges Landscape)
+/[Aa]ssets/[Gg]enerated/
+/[Aa]ssets/[Gg]enerated.meta
