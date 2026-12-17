@@ -3,7 +3,9 @@
 # Unity text assets: keep as text, merge-friendly
 *.unity text eol=lf linguist-language=yaml
 *.prefab text eol=lf linguist-language=yaml
-*.asset text eol=lf linguist-language=yaml
+# Some .asset files are binary (TerrainData, XRSettings, LightingData):
+# let git detect them instead of forcing line-ending conversion.
+*.asset text=auto eol=lf linguist-language=yaml
 *.mat text eol=lf linguist-language=yaml
 *.meta text eol=lf linguist-language=yaml
 *.cs text eol=lf diff=csharp
