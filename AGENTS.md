@@ -2,6 +2,18 @@
 
 Instructions for AI coding assistants working in this repository.
 
+## Design documents
+
+- Start with `docs/design/summary.md`. Consult the full proposal only when
+  you need detail or reasoning.
+- `docs/design/Adventurers-Guild.txt` is the original vision and technical
+  proposal (dated 2026-12-16). Read it for intent, terminology and
+  the "Two Ridges and a Tower" test plan (section 5).
+- It is a discussion draft. Section 1 lists the requested features. Most of
+  the rest are proposals to test, not requirements.
+- If it conflicts with `DECISIONS.md`, `DECISIONS.md` wins.
+- Don't implement features from later milestones (sections 6-12) unless asked.
+
 ## Project
 
 Unity 6 LTS (version in `DECISIONS.md`), C#, URP. A cooperative survival and

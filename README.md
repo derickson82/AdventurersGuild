@@ -15,6 +15,7 @@ A cooperative survival, exploration and town-building game. Prototype stage.
 - `Assets/`, `Packages/`, `ProjectSettings/`: the Unity project (committed)
 - `DECISIONS.md`: engine version, packages, and why we chose them
 - `AGENTS.md`: instructions for AI coding assistants working in this repo
+- `docs/design/`: vision and design documents
 
 ## Rules of thumb
 

@@ -1,0 +1,627 @@
+﻿THE ADVENTURER'S GUILD
+A proposal for a cooperative survival, exploration and town-building game
+Discussion draft  |  16 December 2026  |  For the prospective team
+
+THE PITCH
+
+On our first evening in the wilderness, we tack a charter to a board beside
+a campfire. Months later, that same board stands in a crowded guildhall.
+Two recruits are arguing over a map of a pass we discovered. A caravan is
+leaving for a village we founded. From the porch we can still see the tower
+a friend built on the ridge during our first week.
+
+Then a scout comes home with a sketch of a valley beyond the mountains.
+We can take the job ourselves, pay another party to go, or pack supplies
+and join them for the first leg. Any of those choices should lead to a
+story worth telling.
+
+The core idea is that exploration changes the settlement, and the settlement
+changes what we can explore. We should be able to see our history in the
+landscape as well as read about it in the guild records.
+
+This combines two brainstorming discussions. The requested features are
+listed first. The other details are proposals to test together. No engine
+benchmark or playable prototype has been completed yet.
+
+
+1. WHAT WE WANT TO BUILD
+
+* A large, satisfying wilderness with distinct biomes, memorable places,
+  mysteries and several paths through progression.
+* Single-player, cooperative host-and-play, and a separate server that
+  friends can run on their own hardware. A PC release is the working plan.
+* Survival and crafting that grow naturally into managing a frontier town.
+* Freedom to build homes, bases, great halls and towers in most places.
+  Level a pad, grade a slope, lay roads and establish distant settlements.
+  NPCs could use building templates or whole settlement plans.
+* Buildings that stay visible across open country. A landmark should never
+  vanish just because a player crossed a streaming boundary.
+* A distinctive, richly detailed stylized world. Cinematic realism is
+  optional. Flat lighting, empty landscapes and repetitive scenery would
+  undermine exploration.
+* Development by two or three friends with substantial AI assistance.
+
+Open assumptions include a 3D first- or third-person camera, a starting
+target of 1-4 players and eventual testing with 8. We have not committed to
+a specific fantasy setting, survival difficulty, map seed or business model.
+
+
+2. ENGINE DECISION AFTER THE SECOND DISCUSSION
+
+Start the prototype in Unity 6, using a supported long-term support release,
+C#, and the Universal Render Pipeline (URP). Pin the same editor and package
+versions on every development machine. Keep Unreal Engine 5.9 as the main
+alternative until the technical tests in section 5 are complete.
+
+The first recommendation was Unreal. For a vast landscape with authored
+landmarks, World Partition, procedural placement, distant scenery and
+built-in networking make a strong combination. The second discussion
+identified a harder requirement. Players must change the ground and create
+the distant skyline while the game is running.
+
+Unreal's standard World Partition HLOD workflow builds simplified scenery
+from existing content in a build step. It is useful for mountainside ruins
+placed by the developers. It will not automatically generate a new distant
+representation of a tower someone builds on a private server next summer.
+We would have to add that system ourselves in either engine.
+
+Unity exposes terrain height updates to C# at runtime, with the option to
+defer expensive detail updates while editing. It also supports runtime mesh
+combination, transitions between levels of detail and dedicated server
+builds. For a small team making a stylized game, I would bet on our ability
+to iterate on those particular systems in C#. This is an engineering
+judgment. Unity has no automatic unlimited-view-distance feature. We take
+on more responsibility for organizing and streaming the wider world.
+
+What could change the decision?
+
+* Unreal remains a good choice if a teammate is already productive in
+  Unreal C++, if we have a proven terrain solution there, or if most of
+  the terrain turns out to be fixed. It has excellent world authoring and
+  character tools. Epic's documented dedicated-server setup uses an engine
+  source build. Its official Unreal MCP editor connection is experimental.
+* Godot is worth a look for an open-source team. Its readable project files
+  and quick iteration are appealing. Budget for more custom terrain, world
+  streaming and precision work. Double-precision builds are available.
+* Three.js is a capable JavaScript 3D rendering library. A beautiful browser
+  landscape is absolutely possible. We would own more of the integration
+  between rendering, physics, navigation, editing tools, networking, asset
+  processing, persistence and the server. Consider it for a browser-based
+  guild atlas, settlement planner or world preview. If playing directly in
+  a browser becomes a primary goal, revisit it as a game client.
+* Bevy and O3DE are interesting engineering alternatives. Cambrian, Zero,
+  Estella and Somnium are worth following for agent integration or AI-aided
+  development. Somnium's author specifically documents Claude-assisted
+  development and a pre-1.0 research status. Before adopting any of these,
+  require a working example of our terrain, hosting and skyline tests.
+  We have no reason to spend the project building a general-purpose engine.
+
+Engine cost matters if we release commercially. Check the current terms
+before committing. Unity Personal has a financial eligibility threshold
+of $200,000 over the preceding 12 months under its applicable rules.
+Unreal's standard game royalty is generally 5% on applicable lifetime gross
+revenue above $1 million per product, with exclusions and alternative terms.
+Budget separately for hosting files, assets, AI usage and contractors.
+
+
+3. HOW LARGE IS LARGE?
+
+A square map covering 64 square kilometers is 8 km on a side.
+A map 64 km on each side covers 4,096 square kilometers, or 64 times
+that area. The earlier discussion proposed the latter as a stretch goal.
+There is plenty of room between them.
+
+Side length     Area           Straight crossing at 5 km/h
+ 2 km                4 km²       24 minutes
+ 8 km               64 km²        1 hour 36 minutes
+16 km              256 km²        3 hours 12 minutes
+32 km            1,024 km²        6 hours 24 minutes
+64 km            4,096 km²       12 hours 48 minutes
+128 km          16,384 km²       25 hours 36 minutes
+
+These are illustrative walking times across one side without detours.
+Game movement speed, mounts, roads, ferries and weather change the result.
+
+Develop a polished 2 x 2 km valley and a separate 16 x 16 km technical
+test map. The latter is already four times the requested 64 km² reference.
+Try 32 x 32 km once the tests pass. Keep 64 x 64 km as a stretch target.
+A bigger map earns its place if the next valley offers a new choice.
+
+Measure distances in decisions as well as kilometers. During a ten-minute
+walk, can we spot something, choose a route, learn something about this
+place, or find a reason to return? Test a familiar road a second time.
+A new bridge, caravan or growing hamlet can make the return trip matter.
+
+
+4. HOW TO MAKE THE TERRAIN AND THE SKYLINE WORK
+
+Ground and roads
+
+Divide the ground into adjoining tiles. Store elevation as a grid of
+heights. This handles building pads, terraces, ditches and gentle grading.
+Start with one height per horizontal location. True overhangs and tunnels
+require another representation. Caves can initially use separate meshes.
+
+Give the player a preview of a proposed footprint. Select a target height,
+show the cut and fill, then blend the edge into the hillside. On steep
+ground offer stilts, stepped foundations or retaining walls. Protect other
+players' foundations, important locations and waterways from accidental
+damage. Prefer a clear explanation and an alternative placement over a
+blanket prohibition on building in a region.
+
+Draw a road as a curve with width and grade. Shape the ground beneath it,
+paint the surface, clear conflicting plants and connect the route to NPC
+travel. Use separate bridge pieces over water. Rebuild collision, paths
+and distant terrain only where needed, including both sides of tile seams.
+Save the underlying edits so a road survives a restart or a new visitor.
+
+Buildings
+
+Store each building as a plan with a stable ID, location, orientation,
+parts, materials and revision number. Use the same format for a player's
+house, an NPC cottage and a template from the guild architect. A settlement
+template adds plots, streets, open spaces and construction priorities.
+
+Let players build part by part, save a design, commission it from workers,
+or assign a plot and let residents choose an appropriate plan. Templates
+should adapt to slope and local materials. A northern lodge and coastal
+inn can use the same construction rules while looking quite different.
+
+The wizard-tower rule
+
+Imagine a friend building a tall spire while we watch from another ridge.
+The distant client needs to know the silhouette changed even though it
+has no reason to load the stairs, furniture or occupants.
+
+* Close up, display editable pieces, doors, interiors and local activity.
+* Farther away, draw a combined exterior divided into manageable sections.
+* Across a valley, draw a cheap shell preserving the actual outline, roof,
+  height, major openings, material colors and distinctive additions.
+* At extreme distances, group small structures into a town silhouette.
+  Keep distinctive towers, windmills and unusual rooflines identifiable.
+  Use projected screen size to decide which details are worth drawing.
+
+Generate a coarse shape immediately from the construction plan. Build a
+better shell in the background and cache it by revision. Keep the previous
+valid view until the replacement is ready. Cross-fade or blend at matching
+positions. Use different switch thresholds when approaching and retreating
+so the rendering does not flicker back and forth near a boundary.
+
+Maintain a lightweight regional index of distant structures independent
+of the fully simulated neighborhood. The server sends compact changes to
+relevant observers. Clients generate or fetch the corresponding shells.
+A late joiner gets an up-to-date overview before the world is revealed.
+Preload the destination skyline for fast travel. A demolished tower must
+also disappear correctly. Keep the distant hill in sync with its building
+pad so the tower never floats or sinks into the hill.
+
+Roads and smaller buildings can contribute color and shape to distant
+terrain even when individual parts occupy less than a pixel. The overhead
+map can use the same records for footprints and persistent markers. If
+exploration matters, decide how surveyed knowledge and guild reports
+control which changes appear on that map.
+
+There is a physical limit to what a display can show. At 1080p with a
+60-degree vertical field of view, a fully exposed 50 m tower on level
+ground is roughly 4.7 pixels tall at 10 km, 2.3 at 20 km and 0.7 at 64 km.
+Its width can disappear sooner. A spyglass or narrower field of view can
+resolve it again. Weather and intervening hills affect visibility too.
+
+The promise to players should be continuous scenery with no abrupt
+distance cutoff. Keep an unobstructed landmark visible while the image
+can resolve it. We can offer an optional map symbol at any zoom. Making
+a distant object artificially larger is a separate artistic decision.
+
+For very large worlds, keep persistent positions as region coordinates
+plus local offsets. Use camera-relative rendering or a moving local origin
+where precision requires it. Never let one client's origin change another
+player's authoritative position. Test depth precision, shadows and jitter.
+
+
+5. THE FIRST EXPERIMENT — TWO RIDGES AND A TOWER
+
+Before writing hundreds of recipes, give ourselves a technical challenge
+that captures the identity of this game.
+
+1. Generate a simple 16 x 16 km landscape with two clear ridgelines,
+   a valley, a river, a tile seam and several observation points.
+2. Host a game. Have one friend level a pad across the seam, grade a road
+   and construct a 50 m tower with an unmistakable asymmetric roof.
+3. Watch from 500 m, 2 km, 5 km and 10 km. Record video while approaching,
+   retreating, turning quickly and using a spyglass. Check that the roof
+   stays recognizable and the landmark never blinks out during a handoff.
+4. Have the builder add a wing, replace the roof and remove a section
+   while the other player is far away. Check a fresh join and a restart.
+5. Repeat with a village, then hundreds of buildings and a dense town.
+   Split the players across the world. Simulate slow network delivery.
+6. Record frame times, worst streaming stalls, memory, network traffic,
+   server tick time, save size and delay before distant edits are visible.
+   Compare on the weakest machine we expect friends to play on.
+
+Choose a target machine and frame rate before the test. For example, 60
+frames per second gives us about 16.7 milliseconds per frame. Examine
+slow frames as well as averages. Record the same camera route after each
+change. A smooth empty valley proves very little about a populated town.
+
+Pass when the building remains anchored, ownership and saves agree, edits
+reach other players, and crossing a streaming boundary produces no visible
+gap or disruptive pause. If the test fails, identify whether terrain,
+rendering, networking or asset cost is responsible before changing engines.
+
+
+6. GROWING A GUILD WORTH COMING HOME TO
+
+The founders
+
+Arrive with a charter, limited supplies and an incomplete map. Secure
+water, food and shelter. Choose where to place the guild board. Survey
+the surrounding country, build storage, invite a specialist and complete
+a first expedition. Early survival establishes which jobs will later feel
+rewarding to delegate.
+
+The frontier town
+
+A forester can manage fuel. A carpenter can build from plans. A cook can
+prepare provisions for a longer journey. Farmers, masons, herbalists,
+animal handlers, traders, musicians, scholars, innkeepers, cartographers
+and guides each give the town a new capability or a new reason to visit.
+
+Allow players to choose between hands-on crafting and setting priorities.
+Someone who enjoys building can spend an evening designing an inn while
+a friend traces a river to its source. Both should improve the guild.
+
+The regional institution
+
+Establish camps, branch halls, harbors, trade routes and libraries. Equip
+long expeditions and connect distant communities. A recruit who once took
+small local contracts could eventually lead a remote branch. Let a veteran
+player take a backpack and head into unknown country whenever they like.
+
+Contracts and a living atlas
+
+Players can post work as well as accept it. Survey a pass, bring back
+plant specimens, escort a merchant, investigate a missing party, deliver
+supplies or establish a camp. Adventurers weigh skill, travel time, risk,
+reward and personal preferences. They can decline, negotiate or come
+back with an unexpected lead.
+
+Track a few meaningful facts for each adventurer. Give them a background,
+skills, goals, relationships and a history of jobs. Let a past journey
+explain why someone knows a route or trusts a particular companion.
+
+The guild's atlas begins with empty spaces. Sketches, survey work, purchased
+maps, travelers' accounts and expedition reports fill them in. An old map
+may show a bridge that washed out years ago. Record when and how the guild
+learned something. A discrepancy can become the next adventure.
+
+Structured progress with several routes
+
+Use milestones such as Chartered Expedition, Frontier Lodge, Recognized
+Guild, Regional Guild, Grand Guild and Continental Guild. Accept several
+combinations of achievements for promotion. Reputation, scholarship,
+craftsmanship, relationships, geographic knowledge and public works all
+count. Make rank confer privileges players can actually use.
+
+Consider a mountain range separating the guild from a fertile valley.
+One party develops cold-weather clothing. A second hires a guide. A third
+discovers an old passage by translating a document. Others set up camps,
+wait for summer, sail around the range or build a permanent road. The road
+might be expensive, but now the whole town can trade across the divide.
+
+That is a useful model for designing progression throughout the game.
+
+
+7. A WORLD WITH A HISTORY
+
+Start with one curated seed. Generate broad terrain offline, inspect it,
+then adjust routes, sightlines and key places by hand. Offer new seeds
+once we know the generator reliably creates satisfying worlds.
+
+Generate in layers.
+
+1. Establish mountain chains, valleys, coastlines, islands and plateaus.
+2. Trace drainage, rivers and lakes. Estimate rainfall, temperature,
+   elevation effects and rain shadows.
+3. Place ecosystems. Consider temperate woodland, heath, marsh, grassland,
+   taiga, alpine meadow, tundra, tropical forest, mangroves, desert and
+   volcanic country. Reserve unusual magical zones for a setting that
+   supports them.
+4. Give each region distinctive materials, food, weather, wildlife,
+   transport problems and opportunities for settlement.
+5. Sketch a history of peoples, settlements, trade and abandonment.
+6. Place handmade discoveries where the geography and history support
+   them. Review sightlines, routes and the rhythm of travel.
+
+Example: a river civilization traded with mountain settlements until a
+flood changed the river's course. An old stone road ends at a broken
+bridge. A riverside ruin contains records of a capital. Following the old
+channel leads to a partly submerged city. Each discovery helps players
+reason about where to go next.
+
+Build a reusable library of local stories, shrines, caves, archives, ruins,
+abandoned expeditions and natural wonders. Give major locations unique
+layouts and rewards. Leave some quiet country between discoveries so the
+scale of the wilderness still registers.
+
+
+8. SINGLE-PLAYER, HOSTING AND PERSISTENCE
+
+Use one set of simulation rules in three modes.
+
+* Solo runs the simulation locally and should work offline.
+* Host-and-play lets a player invite friends while running the world.
+* A separate headless server keeps a shared world available without a
+  player logged in. Aim to support Windows and Linux after testing.
+
+Start with LAN and direct connections. Internet hosting behind some home
+networks may need a relay or other connectivity solution. Add invitations,
+passwords, permissions, backups, transferable saves, difficulty settings
+and administration tools over time. Decide whether an empty server pauses.
+
+The server validates and records changes to inventories, terrain, buildings,
+contracts and guild resources. A client can preview a road immediately.
+The server resolves competing plans or two people spending the same wood.
+Use stable identifiers so reconnecting cannot duplicate rewards.
+
+Near a player, run detailed NPC movement and interactions. Farther away,
+update at lower frequency. Distant settlements can calculate work, trade,
+consumption and travel at intervals. A farmer can finish a harvest without
+the server animating every step through an empty field. On return, the
+visible settlement should agree with the ledger.
+
+Keep the world seed, exact generator version, curated changes, terrain
+edits, buildings, resource state, NPCs, contracts and discovery records.
+Back up before migrations. Load old saves in automated tests. A generator
+update must never silently put a mountain through someone's guildhall.
+
+Keep core NPC behavior and dialogue choices functional offline. Optional
+language-model dialogue can be explored later without tying the ability
+to play to a paid service.
+
+
+9. DEVELOPMENT SETUP AND WHAT AI CAN DO
+
+There is no need to buy anything for the discussion stage. When ready,
+start with one workstation, a private repository and a tiny test project.
+
+Install for the Unity prototype
+
+* Unity Hub and the team's chosen Unity 6 LTS editor, with URP, desktop
+  build support and the dedicated server module for the test platform.
+* A C# editor such as Visual Studio Community if eligible, or VS Code with
+  C# support. Add Unity's compatible Netcode for GameObjects, Unity
+  Transport and Multiplayer Play Mode packages. Begin with a direct LAN
+  test. Treat package selection as provisional until profiling.
+* Git, Git LFS and optionally GitHub Desktop. Keep Unity metadata files,
+  use text serialization where supported and exclude generated caches.
+* Blender for modeling, animation, previews and exports. Python for
+  automation outside the editor. Blender includes its own Python runtime.
+* Krita for textures and icons, Audacity for audio, and a local Codex
+  installation with access to the project folder. Unity offers an official
+  agent integration for Codex. Check compatibility with the chosen editor.
+  C# editor scripts and command-line builds should work independently of
+  the agent integration.
+
+If we choose Unreal instead, install Epic Games Launcher, the selected
+Unreal version, a compatible Visual Studio C++ game development workload
+and Windows SDK. Use C++ for core systems, Blueprints where visual editing
+helps, and Unreal Python for editor automation. Investigate the Unreal MCP
+toolsets and plan a source build for dedicated-server testing.
+
+Installing software alone does not give a remote chat access to a PC.
+A locally authorized agent can inspect the repository, write scripts,
+run available build tools, inspect errors and repeat tests. Editor access
+depends on installed integrations and permissions. Start by having the
+agent create a simple scene, build it, run a test and produce a preview.
+Verify that a teammate can reproduce it from a clean checkout.
+
+Example of a useful development request
+
+"Create a modular two-story timber guildhall with a stone base, a deep
+porch, a common room and an upstairs balcony. Generate snap points,
+collision shapes and a distant exterior. Show front, side and interior
+views. Put it on the test ridge and record how it looks from 5 km."
+
+After review, change the roof angle, timber thickness or window design in
+the source script and regenerate the pieces. Save the source and approved
+result so further changes are repeatable.
+
+Hardware and spending
+
+Try existing computers first. For the development machine, a modern
+8-core CPU, 32 GB RAM, 8 GB graphics memory and an NVMe SSD are reasonable
+planning figures. More RAM and disk space help when running the editor,
+Blender, a server and two clients together. For heavy development, consider
+64 GB RAM, 16 GB graphics memory and 2 TB or more of SSD space after
+profiling. These are suggestions, not minimum player specifications.
+
+Use a spare computer for server tests if available. Record actual storage
+and bandwidth use before purchasing hosting. Set a small shared budget
+for repository storage, backups, AI usage and licensed assets. Start with
+free tools and existing subscriptions. Heavy agent use may exceed plan
+allowances. Decide together before buying recurring services.
+
+
+10. THE ART AND ANIMATION WORKSHOP
+
+Aim for believable proportions, strong silhouettes, textured materials,
+deliberate color palettes and warm lived-in interiors. Give every biome
+a recognizable shape language and sound. Use light, shadow, moving leaves,
+mist, worn road edges, gardens, laundry and smoke to convey depth and life.
+Preserve clear-weather views for navigation. Avoid using permanent haze
+to cover up missing scenery.
+
+Build one beautiful street before producing a continent of houses. A
+starter library could eventually have 8 foundations, 12 timber walls,
+10 stone walls, 8 floors, 20 roof pieces, 8 doors, 12 windows, 6 stairs,
+12 structural pieces, 25 decorations, 40 furnishings and 10 lights.
+These 171 variations are an illustration, not a first milestone.
+
+For each piece, define units, origin, snap points, collision, surface
+materials, texture coordinates and distant shape. Reuse components for
+homes, ruins, inns, workshops and branch offices. Generate variants in
+Blender with Python, then review them from player height inside the game.
+
+Use original concept art for characters, biomes, clothing, heraldry,
+architecture, portraits and interface ideas. Inspect generated 3D meshes
+for scale, topology, animation deformation, UVs and performance. Keep an
+asset register with creator, source, license, restrictions and changes.
+
+For humanoids, establish one compatible skeleton and start with a small
+set of licensed or original animations. Test walking, turning, carrying,
+sitting, gathering, writing a report and consulting a map. Retarget using
+Unity Humanoid or Unreal IK Rig as appropriate. Adjust hands, feet, gaze
+and posture procedurally. Review clips on slopes, at different frame
+rates and with different body sizes. Organic animation and character faces
+are good candidates for specialist help if the team's results fall short.
+
+For sound, start with distinct footfalls, wind through different trees,
+distant water, workshop rhythms and a recognizable guildhall ambience.
+Test whether someone approaching the town can hear what is happening.
+
+Optional tools and resources to evaluate only as needed
+
+Terrain and procedural work     Gaea, World Machine, Houdini
+Textures and materials          Substance 3D Painter, ArmorPaint
+Animation                       Cascadeur, Mixamo
+Audio                           Reaper, FMOD
+Art libraries                   Poly Haven, ambientCG, Kenney, Quaternius,
+                                Fab (check each asset's engine permissions)
+Large binary collaboration      Perforce if Git LFS becomes cumbersome
+
+
+11. WORKING TOGETHER
+
+One possible split is creative direction, writing and progression for one
+person, environments and building for another, and characters, balancing,
+sound and testing for a third. With two people, rotate the last set of
+duties. Everyone plays the weekly build. Give every major system one
+person responsible for reviewing changes.
+
+AI can help implement C# or C++, build generators, make modular assets,
+write tests, diagnose failures, draft stories, compare balance changes
+and document the project. People decide whether movement feels right,
+the economy is engaging, the art is coherent and a discovery is memorable.
+
+Use small branches, review changes and avoid simultaneous edits to the
+same scene. Keep source assets separate from game-ready exports. Maintain
+a design brief, technical overview, art guide, world rules, save schema,
+asset register, bug list, decision log and AGENTS.md with setup and test
+instructions. Keep these in the repository so a fresh contributor can
+understand the project without relying on old chat history.
+
+Agree in writing on ownership, costs, revenue, credit, decision-making
+and what happens if somebody leaves before committing serious resources.
+
+
+12. MILESTONES AND HONEST EXPECTATIONS
+
+These estimates assume two or three people working part-time, roughly
+10-20 hours each per week. They are planning ranges with major uncertainty.
+
+First 2-4 weeks
+Agree on the fantasy, visual target and gameplay priorities. Sketch the
+valley. Set up version control, create a walkable scene, connect two
+clients and begin the ridge test.
+
+First 1-3 months
+Prove the tower, terrain, saving and multiplayer systems. Also build a
+small loop with collecting, storage, crafting, shelter and a guild board.
+Use temporary art. Reconsider the engine if the evidence warrants it.
+
+Around months 5-10
+Aim for a playable Founder's Valley. A possible scope is 2 x 2 km, three
+biomes, 20-30 resources, 40-60 recipes, 30-50 building components, five
+professions, 5-10 recruits, five major discoveries, 20 smaller discoveries,
+three ranks and 1-4 players. These are adjustable targets. First prove
+that one good expedition and its consequences make us want another.
+
+Around months 10-18
+Polish a representative slice. Include a memorable expedition, meaningful
+town changes, cohesive art, sound, weather, readable menus and dependable
+saves. Invite people who did not build it. Watch what they try without
+explaining the solution. Measure how long one quality location takes.
+
+Years 2-4, if the game is ready
+A possible Early Access window. Expand geography, routes, towns, farming,
+seasons, scholarship, trade and branch halls in tested stages. Require a
+satisfying experience, server tools, backups and a save migration plan.
+
+Years 4-7 or longer
+A possible horizon for the larger vision. Reducing the area, the number
+of simultaneous systems or the amount of custom animation could shorten
+this substantially. AI helps with implementation, but integration, art
+direction, testing and the pace of content creation determine the schedule.
+
+
+13. WHAT TO DISCUSS ON THE FIRST EVENING
+
+* Which games inspire us, and what do we wish they did differently?
+  Possible reference points include Valheim, Enshrouded, Vintage Story,
+  Medieval Dynasty, Bellwright, Kenshi, Dwarf Fortress, RimWorld,
+  Mount & Blade, The Elder Scrolls, Minecraft, Soulmask and No Man's Sky.
+* Do we want a guildmaster who goes exploring, an explorer who runs a
+  guild, or equal partners with different interests?
+* Who already lives in the region? Unexplored by whom? What gives the
+  charter authority, and how do existing communities respond?
+* How common is magic? What can it change about travel and settlement?
+* Should an expedition take twenty minutes, an evening or several sessions?
+* When is food preparation fun, and when should a cook take over?
+* Is grading and terracing enough? Digging tunnels changes the technology.
+* What should happen to a shared town when its founders are offline?
+* Which one experience would each of us be excited to build personally?
+
+Suggested first playable story
+
+A flood has cut off the old path to a survey station. One founder looks
+for a ford while the other builds a footbridge and grades a wagon route.
+At the station they find a damaged map showing a pass into another valley.
+They recruit a cartographer, build a lookout and post their first contract.
+On the way home, the new tower is visible over the trees. That is a small
+enough story to test the promise of the whole game.
+
+
+14. SELECTED TECHNICAL REFERENCES
+
+Unity terrain editing and mesh generation
+https://docs.unity3d.com/6000.0/Documentation/ScriptReference/TerrainData.SetHeightsDelayLOD.html
+https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Mesh.CombineMeshes.html
+https://docs.unity3d.com/6000.0/Documentation/ScriptReference/LODGroup.html
+
+Unity multiplayer, server builds, agent tools and licensing
+https://docs.unity.com/en-us/mps-sdk/tutorials/build-your-first-session
+https://docs.unity3d.com/6000.0/Documentation/Manual/dedicated-server-build.html
+https://unity.com/features/ai
+https://unity.com/legal/editor-terms-of-service/software
+
+Unreal world streaming, distant geometry, servers and editor automation
+https://dev.epicgames.com/documentation/en-us/unreal-engine/world-partition-in-unreal-engine
+https://dev.epicgames.com/documentation/unreal-engine/world-partition-hierarchical-level-of-detail-in-unreal-engine
+https://dev.epicgames.com/documentation/en-us/unreal-engine/setting-up-dedicated-servers-in-unreal-engine
+https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor
+https://www.unrealengine.com/license
+
+Other engines and tools
+https://threejs.org/
+https://threejs.org/manual/pages/physics.html
+https://docs.godotengine.org/en/stable/tutorials/physics/large_world_coordinates.html
+https://bevyengine.org/
+https://o3de.org/
+https://cambrianengine.com/
+https://github.com/ReanSchwarzer1/SomniumEngine
+https://origozero.ai/zero-engine
+https://github.com/esengine/estella
+
+Local development and art
+https://developers.openai.com/codex/cli/
+https://www.blender.org/
+https://docs.blender.org/api/main/info_tips_and_tricks.html
+https://git-scm.com/
+https://git-lfs.com/
+https://krita.org/
+https://www.audacityteam.org/
+https://polyhaven.com/
+https://ambientcg.com/
+https://kenney.nl/
+https://quaternius.com/
+https://www.fab.com/
