@@ -15,8 +15,8 @@ using UnityEngine;
 /// Tools > Adventurers Guild > Generate Two Ridges Landscape.
 public static class TwoRidgesGenerator
 {
-    const string Root = "Assets/Generated/TwoRidges";
-    const string ScenePath = Root + "/TwoRidges.unity";
+    internal const string Root = "Assets/Generated/TwoRidges";
+    internal const string ScenePath = Root + "/TwoRidges.unity";
 
     // First guesses, see the PR description.
     const int Seed = 1;
