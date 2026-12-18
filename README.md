@@ -16,7 +16,9 @@ The 16 x 16 km map for the "Two Ridges and a Tower" experiment is generated,
 not committed. In the editor choose
 **Tools > Adventurers Guild > Generate Two Ridges Landscape**. It writes
 `Assets/Generated/TwoRidges/` (git-ignored) and opens the `TwoRidges` scene.
-In Play mode press 1-4 to jump to the 0.5, 2, 5 and 10 km observation points
+If the map is missing when you press Play, the editor generates it first
+(turn this off under **Tools > Adventurers Guild > Auto-generate Two Ridges
+on Play**). In Play mode press 1-4 to jump to the 0.5, 2, 5 and 10 km observation points
 and 0 to jump to the tower site. Code: `Assets/Scripts/World/`.
 
 ## Layout
